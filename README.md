@@ -1,16 +1,20 @@
 # ZAVA Phone Companion
 
-A native Android starter app for ZAVA. Built with Kotlin and Jetpack Compose.
+A native Android companion for ZAVA, built with Kotlin and Jetpack Compose.
 
-## Current scope
-- Launch supported apps installed on the device.
-- Open the browser with a real web search.
-- Voice input using Android speech recognition when available.
-- Spoken replies using Android text-to-speech.
-- Local notes saved on the device.
-- Clear messages when an app is not installed or a capability is unavailable.
+## Version 0.2.0 upgrade
+- Refined dark navy and blue visual design with a clearer assistant panel.
+- In-app Google web search using the phone's internet connection.
+- Dynamic app discovery: list launchable apps installed on the phone.
+- Quick entry point to the existing ZAVA Telegram bot.
+- Voice input, Android text-to-speech and local notes retained.
+
+## Current scope and honest limitations
+- The Telegram entry point opens the existing bot in Telegram; it is not yet an embedded authenticated bot chat.
+- Web search requires an internet connection.
+- App shortcuts only open apps installed on the phone.
+- Full conversational AI inside the app, reminders, background assistant and deeper phone controls are future work and are not claimed as working.
 
 ## Build
-Pushes to the default branch trigger the GitHub Actions workflow in `.github/workflows/android-apk.yml`. It builds a debug APK and uploads it as a downloadable workflow artifact.
-
-No API keys or paid services are required for this starter build.
+Pushes to the default branch trigger GitHub Actions. The workflow builds a debug APK and uploads it as an artifact.
+No API keys or paid services are required for this build.
