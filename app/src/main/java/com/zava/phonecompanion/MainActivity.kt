@@ -1,6 +1,5 @@
 package com.zava.phonecompanion
 
-import android.app.Activity
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -8,8 +7,8 @@ import android.speech.RecognizerIntent
 import android.speech.tts.TextToSpeech
 import android.provider.MediaStore
 import android.provider.Settings
-import android.widget.Toast
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -178,7 +177,7 @@ private fun iconFor(title: String) = when (title) {
 
 private fun launchShortcut(context: Context, app: AppShortcut, report: (String) -> Unit) {
     try {
-        val intent = when (app.action) {
+        val intent: Intent? = when (app.action) {
             "camera" -> Intent(MediaStore.ACTION_IMAGE_CAPTURE)
             "photos" -> Intent(Intent.ACTION_GET_CONTENT).setType("image/*")
             "settings" -> Intent(Settings.ACTION_SETTINGS)
@@ -186,7 +185,11 @@ private fun launchShortcut(context: Context, app: AppShortcut, report: (String) 
             else -> context.packageManager.getLaunchIntentForPackage(app.packageName.orEmpty())
         }
         if (intent == null) report(app.title + " isn't installed or no compatible app was found.")
-        else { intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); context.startActivity(intent); report("Opening " + app.title + ".") }
+        else {
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            context.startActivity(intent)
+            report("Opening " + app.title + ".")
+        }
     } catch (_: Exception) { report("Android couldn't open " + app.title + ".") }
 }
 
@@ -196,10 +199,15 @@ private fun handleCommand(context: Context, command: String, report: (String) ->
         lower.startsWith("open ") -> {
             val target = lower.removePrefix("open ").trim()
             val packageName = mapOf("youtube" to "com.google.android.youtube", "tiktok" to "com.zhiliaoapp.musically", "chrome" to "com.android.chrome", "whatsapp" to "com.whatsapp", "telegram" to "org.telegram.messenger")[target]
-            val intent = if (target == "settings") Intent(Settings.ACTION_SETTINGS) else packageName?.let { context.packageManager.getLaunchIntentForPackage(it) }
+            val intent: Intent? = if (target == "settings") Intent(Settings.ACTION_SETTINGS) else packageName?.let { context.packageManager.getLaunchIntentForPackage(it) }
             if (intent != null) context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) else report("I couldn't find that app. Use the app grid to open supported apps.")
         }
-        lower.startsWith("search ") -> context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.google.com/search?q=" + Uri.encode(command.removePrefix("search "))).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        lower.startsWith("search ") -> {
+            val query = command.substringAfter("search ", "")
+            val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://www.google.com/search?q=" + Uri.encode(query)))
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            context.startActivity(intent)
+        }
         else -> report("I can open supported apps or search the web. Full conversational AI and deeper phone controls need a secure backend and Android permissions.")
     }
 }
