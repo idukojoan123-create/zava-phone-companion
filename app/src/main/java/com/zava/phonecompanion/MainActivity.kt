@@ -102,7 +102,8 @@ private fun ZavaHome(onSpeak: (String) -> Unit) {
         } else status = "I couldn't hear that clearly. Try again."
     }
 
-    val allApps = remember { (loadInstalledApps(context) + zavaApps).distinctBy { it.title.lowercase(Locale.getDefault()) } }\n    val filtered = allApps.filter { it.title.contains(search, ignoreCase = true) }
+    val allApps = remember { (loadInstalledApps(context) + zavaApps).distinctBy { it.title.lowercase(Locale.getDefault()) } }
+    val filtered = allApps.filter { it.title.contains(search, ignoreCase = true) }
     BackHandler(enabled = showBrowser) { showBrowser = false }
 
     if (showBrowser) {
