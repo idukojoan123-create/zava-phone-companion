@@ -15,6 +15,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -75,6 +76,9 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun ZavaHome(onSpeak: (String) -> Unit) {
     val context = LocalContext.current
+    val pulse = rememberInfiniteTransition(label = "zava-pulse")
+    val orbScale by pulse.animateFloat(initialValue = 0.94f, targetValue = 1.08f, animationSpec = infiniteRepeatable(animation = tween(1500, easing = FastOutSlowInEasing), repeatMode = RepeatMode.Reverse), label = "orb-scale")
+    val orbGlow by pulse.animateFloat(initialValue = 0.28f, targetValue = 0.72f, animationSpec = infiniteRepeatable(animation = tween(1500, easing = FastOutSlowInEasing), repeatMode = RepeatMode.Reverse), label = "orb-glow")
     val prefs = remember { context.getSharedPreferences("zava_local", Context.MODE_PRIVATE) }
     var note by remember { mutableStateOf(prefs.getString("note", "") ?: "") }
     var search by remember { mutableStateOf("") }
@@ -174,42 +178,55 @@ private fun ZavaHome(onSpeak: (String) -> Unit) {
                 Text("YOUR PHONE. YOUR ASSISTANT.", color = muted, fontSize = 9.sp, letterSpacing = 1.4.sp)
             }
             Spacer(Modifier.weight(1f))
-            Box(
-                Modifier.background(Color(0xFF17372F), RoundedCornerShape(30.dp)).padding(horizontal = 10.dp, vertical = 6.dp)
+            Row(
+                Modifier.background(Color(0xFF17243A), RoundedCornerShape(30.dp)).padding(horizontal = 11.dp, vertical = 7.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                    Box(Modifier.size(6.dp).background(Color(0xFF55D6A0), CircleShape))
-                    Text("ONLINE TOOLS", color = Color(0xFF9BE6C7), fontSize = 9.sp, fontWeight = FontWeight.Bold)
-                }
+                Box(Modifier.size(7.dp).background(Color(0xFF62E6B1), CircleShape))
+                Text("READY", color = Color(0xFFB7C8E8), fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
             }
         }
 
         Spacer(Modifier.height(18.dp))
-        Row(
-            Modifier.fillMaxWidth().background(
-                Brush.linearGradient(listOf(Color(0xFF1B2D50), Color(0xFF19213B))),
-                RoundedCornerShape(22.dp)
-            ).padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically
+        Column(
+            Modifier.fillMaxWidth()
+                .background(Brush.linearGradient(listOf(Color(0xFF182B50), Color(0xFF111A31), Color(0xFF251B49))), RoundedCornerShape(26.dp))
+                .padding(horizontal = 17.dp, vertical = 18.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Box(
-                Modifier.size(62.dp).background(
-                    Brush.radialGradient(listOf(Color(0xFF8297FF), Color(0xFF344B9B), Color(0xFF1A2A50))),
-                    CircleShape
-                ),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(Icons.Default.AutoAwesome, contentDescription = "ZAVA", tint = Color.White, modifier = Modifier.size(29.dp))
+            Box(contentAlignment = Alignment.Center) {
+                Box(Modifier.size(112.dp).background(Color(0xFF536DCE).copy(alpha = orbGlow), CircleShape))
+                Box(
+                    Modifier.size(88.dp * orbScale).background(
+                        Brush.radialGradient(listOf(Color(0xFFE0E7FF), Color(0xFF8297FF), Color(0xFF5548B8), Color(0xFF263B75))),
+                        CircleShape
+                    ),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(Icons.Default.AutoAwesome, contentDescription = "ZAVA assistant", tint = Color.White, modifier = Modifier.size(37.dp))
+                }
             }
-            Spacer(Modifier.width(14.dp))
-            Column(Modifier.weight(1f)) {
-                Text("Hello. I'm ZAVA.", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 19.sp)
-                Spacer(Modifier.height(3.dp))
-                Text(status, color = muted, fontSize = 12.sp)
+            Spacer(Modifier.height(10.dp))
+            Text("YOUR AI COMPANION", color = Color(0xFF9EAEFF), fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+            Spacer(Modifier.height(4.dp))
+            Text("Hello. I'm ZAVA.", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 21.sp)
+            Spacer(Modifier.height(4.dp))
+            Text(status, color = muted, fontSize = 12.sp)
+            Spacer(Modifier.height(10.dp))
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                repeat(5) { i ->
+                    val heights = listOf(7, 13, 18, 11, 6)
+                    Box(Modifier.width(4.dp).height((heights[i] * orbScale).dp).background(Color(0xFF9BAAFF), CircleShape))
+                }
+                Spacer(Modifier.width(3.dp))
+                Text("VOICE • SEARCH • PHONE TOOLS", color = Color(0xFFB8C6E6), fontSize = 8.sp, letterSpacing = 1.sp)
             }
         }
 
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(14.dp))
+        Text("YOUR SHORTCUTS", color = Color(0xFF879BC2), fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.7.sp)
+        Spacer(Modifier.height(7.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
             ActionTile("Talk to ZAVA", "Your Telegram AI", Icons.Default.Forum, Modifier.weight(1f)) {
                 openZavaBot(context) { status = it }
@@ -228,7 +245,7 @@ private fun ZavaHome(onSpeak: (String) -> Unit) {
             Icon(Icons.Default.Search, contentDescription = null, tint = muted, modifier = Modifier.size(19.dp))
             Spacer(Modifier.width(8.dp))
             Box(Modifier.weight(1f)) {
-                if (search.isEmpty()) Text("Find an app or search the web…", color = Color(0xFF71829F), fontSize = 13.sp)
+                if (search.isEmpty()) Text("Ask, find an app, or search…", color = Color(0xFF71829F), fontSize = 13.sp)
                 BasicTextField(
                     value = search,
                     onValueChange = { search = it },
@@ -253,8 +270,8 @@ private fun ZavaHome(onSpeak: (String) -> Unit) {
         Spacer(Modifier.height(14.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column {
-                Text("YOUR APPS", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                Text("Quick access to your favourite apps", color = muted, fontSize = 10.sp)
+                Text("APP LIBRARY", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                Text("${filtered.size} apps available on this phone", color = muted, fontSize = 10.sp)
             }
             Spacer(Modifier.weight(1f))
             TextButton(onClick = { showNotes = !showNotes }) {
