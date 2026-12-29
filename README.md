@@ -22,3 +22,8 @@ A native Android companion for ZAVA, built with Kotlin and Jetpack Compose.
 ## Build
 Pushes to the default branch trigger GitHub Actions. The workflow builds a debug APK and uploads it as an artifact.
 No API keys or paid services are required for this build.
+
+
+## ZAVA Phone Companion 1.0.0
+
+The 1.0.0 command center combines an animated home screen, installed-app library, voice-command shortcuts, web search, local notes, phone tools (Clock, timer, Calendar, camera, photos and dialer), and settings shortcuts. The Telegram assistant remains an external handoff; secure in-app AI chat is not yet connected. Build APKs with the GitHub Actions workflow.
