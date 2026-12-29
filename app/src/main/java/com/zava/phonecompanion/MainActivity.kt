@@ -121,7 +121,7 @@ private fun ZavaApp(onSpeak: (String) -> Unit) {
                 Spacer(Modifier.weight(1f))
                 IconButton(onClick = { webQuery = "https://www.google.com" }) { Icon(Icons.Default.Home, null, tint = accent) }
             }
-            AndroidView(Modifier.fillMaxSize(), factory = { WebView(it).apply { webViewClient = WebViewClient(); settings.javaScriptEnabled = true; settings.domStorageEnabled = true; loadUrl(webQuery) } }, update = { if (it.url != webQuery) it.loadUrl(webQuery) })
+            AndroidView(factory = { ctx -> WebView(ctx).apply { webViewClient = WebViewClient(); settings.javaScriptEnabled = true; settings.domStorageEnabled = true; loadUrl(webQuery) } }, modifier = Modifier.fillMaxSize(), update = { view -> if (view.url != webQuery) view.loadUrl(webQuery) })
         }
         return
     }
