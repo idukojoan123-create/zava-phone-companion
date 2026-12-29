@@ -45,38 +45,8 @@ private data class AppShortcut(val title: String, val packageName: String? = nul
 private val zavaApps = listOf(
     AppShortcut("Camera", action = "camera"),
     AppShortcut("Photos", action = "photos"),
-    AppShortcut("YouTube", "com.google.android.youtube"),
-    AppShortcut("TikTok", "com.zhiliaoapp.musically"),
-    AppShortcut("Chrome", "com.android.chrome"),
-    AppShortcut("Maps", "com.google.android.apps.maps"),
-    AppShortcut("Gmail", "com.google.android.gm"),
-    AppShortcut("Calendar", "com.google.android.calendar"),
-    AppShortcut("Clock", "com.google.android.deskclock"),
-    AppShortcut("Files", "com.google.android.documentsui"),
     AppShortcut("Settings", action = "settings"),
-    AppShortcut("Phone", action = "phone"),
-    AppShortcut("Messages", "com.google.android.apps.messaging"),
-    AppShortcut("WhatsApp", "com.whatsapp"),
-    AppShortcut("Telegram", "org.telegram.messenger"),
-    AppShortcut("Spotify", "com.spotify.music"),
-    AppShortcut("Play Store", "com.android.vending"),
-    AppShortcut("Instagram", "com.instagram.android"),
-    AppShortcut("Facebook", "com.facebook.katana"),
-    AppShortcut("Messenger", "com.facebook.orca"),
-    AppShortcut("X", "com.twitter.android"),
-    AppShortcut("Snapchat", "com.snapchat.android"),
-    AppShortcut("Netflix", "com.netflix.mediaclient"),
-    AppShortcut("Prime Video", "com.amazon.avod.thirdpartyclient"),
-    AppShortcut("LinkedIn", "com.linkedin.android"),
-    AppShortcut("Reddit", "com.reddit.frontpage"),
-    AppShortcut("Pinterest", "com.pinterest"),
-    AppShortcut("CapCut", "com.lemon.lvoverseas"),
-    AppShortcut("Canva", "com.canva.editor"),
-    AppShortcut("Google Drive", "com.google.android.apps.docs"),
-    AppShortcut("Google Meet", "com.google.android.apps.meetings"),
-    AppShortcut("ChatGPT", "com.openai.chatgpt"),
-    AppShortcut("Gemini", "com.google.android.apps.bard"),
-    AppShortcut("Zoom", "us.zoom.videomeetings")
+    AppShortcut("Phone", action = "phone")
 )
 
 private val bg = Color(0xFF080D19)
@@ -132,7 +102,7 @@ private fun ZavaHome(onSpeak: (String) -> Unit) {
         } else status = "I couldn't hear that clearly. Try again."
     }
 
-    val filtered = zavaApps.filter { it.title.contains(search, ignoreCase = true) }
+    val allApps = remember { (loadInstalledApps(context) + zavaApps).distinctBy { it.title.lowercase(Locale.getDefault()) } }\n    val filtered = allApps.filter { it.title.contains(search, ignoreCase = true) }
     BackHandler(enabled = showBrowser) { showBrowser = false }
 
     if (showBrowser) {
@@ -316,6 +286,23 @@ private fun ActionTile(title: String, subtitle: String, icon: androidx.compose.u
     }
 }
 
+private fun loadInstalledApps(context: Context): List<AppShortcut> {
+    return try {
+        val launcherIntent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+        context.packageManager.queryIntentActivities(launcherIntent, 0)
+            .mapNotNull { resolve ->
+                val packageName = resolve.activityInfo?.packageName ?: return@mapNotNull null
+                if (packageName == context.packageName) return@mapNotNull null
+                val label = resolve.loadLabel(context.packageManager)?.toString()?.trim().orEmpty()
+                if (label.isBlank()) null else AppShortcut(label, packageName)
+            }
+            .distinctBy { it.packageName }
+            .sortedBy { it.title.lowercase(Locale.getDefault()) }
+    } catch (_: Exception) {
+        emptyList()
+    }
+}
+
 private fun openZavaBot(context: Context, report: (String) -> Unit) {
     try {
         val uri = Uri.parse("https://t.me/ZavaTradeAI2026Bot")
@@ -376,7 +363,7 @@ private fun launchShortcut(context: Context, app: AppShortcut, report: (String) 
 }
 
 private fun handleOpen(context: Context, target: String, report: (String) -> Unit) {
-    val app = zavaApps.firstOrNull { it.title.equals(target, ignoreCase = true) }
+    val app = (loadInstalledApps(context) + zavaApps).firstOrNull { it.title.equals(target, ignoreCase = true) }
     if (app != null) launchShortcut(context, app, report)
     else if (target == "zava" || target == "zava bot" || target == "assistant") openZavaBot(context, report)
     else report("I couldn't find that app. Search its name in the app list.")
