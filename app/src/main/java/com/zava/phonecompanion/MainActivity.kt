@@ -94,6 +94,32 @@ private fun ZavaHome(onSpeak: (String) -> Unit) {
                     status = "Searching the web…"
                 }
                 lower.startsWith("open ") -> handleOpen(context, lower.removePrefix("open ").trim()) { status = it }
+                lower.startsWith("call ") -> {
+                    val number = spoken.substringAfter("call ").trim()
+                    if (number.isBlank()) status = "Say call followed by a phone number."
+                    else try {
+                        context.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + Uri.encode(number))))
+                        status = "Opening the dialer. Review the number before calling."
+                    } catch (_: Exception) { status = "Couldn't open the phone dialer." }
+                }
+                lower.startsWith("set alarm") || lower.startsWith("alarm") -> {
+                    val time = Regex("(\\d{1,2})(?::(\\d{2}))?\\s*(am|pm)?").find(lower)
+                    try {
+                        val intent = Intent(android.provider.AlarmClock.ACTION_SET_ALARM)
+                            .putExtra(android.provider.AlarmClock.EXTRA_MESSAGE, "ZAVA alarm")
+                            .putExtra(android.provider.AlarmClock.EXTRA_SKIP_UI, false)
+                        if (time != null) {
+                            var hour = time.groupValues[1].toInt().coerceIn(0, 23)
+                            val minute = time.groupValues[2].ifBlank { "0" }.toInt().coerceIn(0, 59)
+                            if (time.groupValues[3] == "pm" && hour < 12) hour += 12
+                            if (time.groupValues[3] == "am" && hour == 12) hour = 0
+                            intent.putExtra(android.provider.AlarmClock.EXTRA_HOUR, hour)
+                            intent.putExtra(android.provider.AlarmClock.EXTRA_MINUTES, minute)
+                        }
+                        context.startActivity(intent)
+                        status = if (time == null) "Opening alarm setup." else "Review and save your alarm in Clock."
+                    } catch (_: Exception) { status = "Couldn't open the alarm app." }
+                }
                 else -> {
                     status = "Opening your ZAVA assistant in Telegram…"
                     openZavaBot(context) { status = it }
