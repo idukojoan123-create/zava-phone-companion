@@ -2,6 +2,10 @@
 
 A native Android companion for ZAVA, built with Kotlin and Jetpack Compose.
 
+## Version 0.3.0 upgrade
+- Voice shortcuts can open the Android alarm setup and prefill a spoken time for review.
+- Voice can open the phone dialer with a spoken number; the user must confirm the call.
+
 ## Version 0.2.0 upgrade
 - Refined dark navy and blue visual design with a clearer assistant panel.
 - In-app Google web search using the phone's internet connection.
