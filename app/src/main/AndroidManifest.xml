@@ -1,4 +1,5 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.INTERNET" />
     <queries>
         <package android:name="com.google.android.youtube" />
         <package android:name="com.zhiliaoapp.musically" />
@@ -14,6 +15,23 @@
         <package android:name="org.telegram.messenger" />
         <package android:name="com.spotify.music" />
         <package android:name="com.android.vending" />
+        <package android:name="com.instagram.android" />
+        <package android:name="com.facebook.katana" />
+        <package android:name="com.facebook.orca" />
+        <package android:name="com.twitter.android" />
+        <package android:name="com.snapchat.android" />
+        <package android:name="com.netflix.mediaclient" />
+        <package android:name="com.amazon.avod.thirdpartyclient" />
+        <package android:name="com.linkedin.android" />
+        <package android:name="com.reddit.frontpage" />
+        <package android:name="com.pinterest" />
+        <package android:name="com.lemon.lvoverseas" />
+        <package android:name="com.canva.editor" />
+        <package android:name="com.google.android.apps.docs" />
+        <package android:name="com.google.android.apps.meetings" />
+        <package android:name="com.openai.chatgpt" />
+        <package android:name="com.google.android.apps.bard" />
+        <package android:name="us.zoom.videomeetings" />
     </queries>
     <application
         android:allowBackup="true"
